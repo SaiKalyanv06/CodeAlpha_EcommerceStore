@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - TechKart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="navbar"></nav>
+  <div class="container">
+    <h2 style="margin-bottom:20px;">Order History</h2>
+    <div id="orders-list"></div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    const user = getUser();
+    const box = document.getElementById("orders-list");
+    if (!user) {
+      box.innerHTML = `<div class="panel" style="text-align:center;padding:36px;"><p style="margin-bottom:14px;color:#94a3b8;">Login to view your orders.</p><a href="auth.html?next=orders.html" class="btn btn-primary" style="display:inline-block;">Login Now</a></div>`;
+    } else {
+      const myOrders = getOrders().filter(o => o.email === user.email);
+      box.innerHTML = myOrders.length ? myOrders.map(o => `
+        <div class="order-card">
+          <div class="order-head">
+            <div><strong>#${o.id}</strong> <span style="color:#94a3b8;font-size:13px;">• ${o.date}</span></div>
+            <span class="status">Confirmed (${o.payment})</span>
+          </div>
+          ${o.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:14px;margin:4px 0;"><span>${i.name} × ${i.qty}</span><span>₹${i.price * i.qty}</span></div>`).join("")}
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid #1f2937;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span style="color:#94a3b8;font-size:13px;">Ship to: ${o.address}</span>
+            <strong style="color:#38bdf8;">Total: ₹${o.total}</strong>
+          </div>
+        </div>`).join("") : `<div class="panel" style="text-align:center;padding:36px;"><p style="color:#94a3b8;margin-bottom:14px;">No orders placed yet.</p><a href="index.html" class="btn btn-primary" style="display:inline-block;">Shop Now</a></div>`;
+    }
+  </script>
+</body>
+</html>

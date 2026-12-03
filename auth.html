@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Register - TechKart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="navbar"></nav>
+  <div class="auth-box">
+    <div class="tabs">
+      <button id="t-login" class="btn btn-primary" onclick="setMode('login')">Login</button>
+      <button id="t-reg" class="btn btn-outline" onclick="setMode('register')">Register</button>
+    </div>
+    <form onsubmit="handleAuth(event)">
+      <div class="field" id="name-wrap" style="display:none;"><label>Full Name</label><input type="text" id="name" placeholder="Enter your name"></div>
+      <div class="field"><label>Email</label><input type="email" id="email" required placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="pass" required placeholder="Min 4 characters"></div>
+      <p id="err" style="color:#f87171;font-size:13px;margin-bottom:12px;"></p>
+      <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%;">Login</button>
+    </form>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    let mode = "login";
+    const next = new URLSearchParams(location.search).get("next") || "index.html";
+    function setMode(m) {
+      mode = m;
+      document.getElementById("name-wrap").style.display = m === "register" ? "block" : "none";
+      document.getElementById("name").required = m === "register";
+      document.getElementById("submit-btn").textContent = m === "register" ? "Create Account" : "Login";
+      document.getElementById("t-login").className = m === "login" ? "btn btn-primary" : "btn btn-outline";
+      document.getElementById("t-reg").className = m === "register" ? "btn btn-primary" : "btn btn-outline";
+      document.getElementById("err").textContent = "";
+    }
+    function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const pass = document.getElementById("pass").value;
+      const users = getUsers();
+      if (mode === "register") {
+        if (users.find(u => u.email === email)) { document.getElementById("err").textContent = "Email already registered."; return; }
+        const user = { name: document.getElementById("name").value.trim(), email, pass };
+        users.push(user);
+        saveUsers(users);
+        localStorage.setItem("tk_user", JSON.stringify(user));
+        location.href = next;
+      } else {
+        const user = users.find(u => u.email === email && u.pass === pass);
+        if (!user) { document.getElementById("err").textContent = "Invalid email or password. Register first if new."; return; }
+        localStorage.setItem("tk_user", JSON.stringify(user));
+        location.href = next;
+      }
+    }
+  </script>
+</body>
+</html>

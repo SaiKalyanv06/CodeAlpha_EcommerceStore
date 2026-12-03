@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechKart - E-Commerce Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="navbar"></nav>
+  <section class="hero">
+    <h1>Next-Gen Tech, Best Indian Prices</h1>
+    <p>Explore top-rated earbuds, gaming gear, wearables and everyday accessories with instant checkout.</p>
+    <a href="#shop" class="btn btn-primary" style="display:inline-block;padding:12px 28px;">Explore Products</a>
+  </section>
+  <div class="container" id="shop">
+    <div class="controls">
+      <div class="pills" id="cats"></div>
+      <input type="text" id="search" class="search" placeholder="Search gadgets..." oninput="renderProducts()">
+    </div>
+    <div id="grid" class="grid"></div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    let activeCat = "All";
+    const cats = ["All", "Audio", "Gaming", "Wearables", "Accessories"];
+    function renderCats() {
+      document.getElementById("cats").innerHTML = cats.map(c =>
+        `<button class="pill ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+    function setCat(c) { activeCat = c; renderCats(); renderProducts(); }
+    function renderProducts() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const list = PRODUCTS.filter(p => (activeCat === "All" || p.cat === activeCat) && p.name.toLowerCase().includes(q));
+      document.getElementById("grid").innerHTML = list.length ? list.map(p => {
+        const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        return `
+        <div class="card">
+          <div class="thumb" style="background:${p.bg}">
+            <span class="tag">${p.cat}</span>
+            <span class="off">${off}% OFF</span>
+            <span>${p.icon}</span>
+          </div>
+          <div class="card-body">
+            <div class="rating">★ ${p.rating}</div>
+            <h3>${p.name}</h3>
+            <div class="price-row"><span class="price">₹${p.price}</span><span class="mrp">₹${p.mrp}</span></div>
+            <p class="desc">${p.desc}</p>
+            <div class="btn-row">
+              <a href="product.html?id=${p.id}" class="btn btn-outline">Details</a>
+              <button class="btn btn-primary" onclick="addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("") : "<p style='color:#94a3b8'>No products matched your search.</p>";
+    }
+    renderCats();
+    renderProducts();
+  </script>
+</body>
+</html>

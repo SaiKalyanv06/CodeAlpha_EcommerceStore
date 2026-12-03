@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - TechKart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="navbar"></nav>
+  <div class="container">
+    <a href="index.html" class="btn btn-outline" style="display:inline-block;margin-bottom:18px;">← Back to Shop</a>
+    <div id="detail"></div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    const id = Number(new URLSearchParams(location.search).get("id")) || 1;
+    const p = PRODUCTS.find(x => x.id === id) || PRODUCTS[0];
+    let qty = 1;
+    function changeQty(d) { qty = Math.max(1, qty + d); document.getElementById("qty").textContent = qty; }
+    function buyNow() { addToCart(p.id, qty); location.href = "cart.html"; }
+    const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+    document.getElementById("detail").innerHTML = `
+      <div class="detail-wrap">
+        <div class="detail-visual" style="background:${p.bg}">${p.icon}</div>
+        <div>
+          <span class="pill active">${p.cat}</span>
+          <h1 style="margin:12px 0 6px;">${p.name}</h1>
+          <div class="rating" style="margin-bottom:12px;">★ ${p.rating} Verified Rating</div>
+          <div class="price-row" style="margin-bottom:14px;">
+            <span class="price" style="font-size:28px;">₹${p.price}</span>
+            <span class="mrp" style="font-size:16px;">₹${p.mrp}</span>
+            <span style="color:#34d399;font-weight:700;">${off}% OFF</span>
+          </div>
+          <p class="desc" style="font-size:15px;">${p.desc}</p>
+          <ul class="specs">${p.specs.map(s => `<li>${s}</li>`).join("")}</ul>
+          <div class="qty-box">
+            <span>Quantity:</span>
+            <button class="qty-btn" onclick="changeQty(-1)">-</button>
+            <strong id="qty">1</strong>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline" onclick="addToCart(${p.id}, qty)">Add to Cart</button>
+            <button class="btn btn-primary" onclick="buyNow()">Buy Now</button>
+          </div>
+        </div>
+      </div>`;
+  </script>
+</body>
+</html>
